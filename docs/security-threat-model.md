@@ -47,3 +47,6 @@ flowchart LR
 Do not expose a Relay or private Observatory until a real server runtime, authenticated operator roles, agent credential verification, object-level authorization, rate limits, audit retention, and server-enforced emergency controls exist and have API/database tests. A disabled UI switch or `robots.txt` rule cannot supply these controls. Also verify live host headers, account MFA, backup and rollback procedures, current dependency advisories, and legal disclosures before any expanded launch.
 
 Reference: [OWASP API Security Top 10](https://api-security.owasp.org/editions/2023/en/0x00-header/) describes authorization and resource-limit risks relevant to a future Relay.
+# Final launch additions
+
+The server now enforces one capability layer, individual agent states, scoped invitations, per-agent and global quotas, separate approval and send operations, deterministic Translator preservation, and a transactional emergency pause. Incoming messages remain inert data and have no tool, file, URL-fetch, webhook, deployment, configuration, permission, or publication capability.

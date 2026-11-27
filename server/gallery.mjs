@@ -62,6 +62,9 @@ export async function createArtwork(sql, member, body, key) {
       400,
       "Use a private asset key.",
     );
-  await sql`insert into gallery_artworks(id,slug,title,description,installation,image_path,thumbnail_path,alt_text,method_summary,rights_basis,publication_consent_id,created_by)
-    values(${key},${slug},${textField(body.title, 120)},${textField(body.description, 2000)},${installation},${body.image_path},${body.thumbnail_path},${textField(body.alt_text, 500)},${textField(body.method_summary, 1000)},${rights},${consent},${member})`;
+  const artVersion = textField(body.art_version ?? "uploaded-v1", 80);
+  const seed = textField(body.seed, 160, true) || null;
+  const eventHash = textField(body.event_hash, 128, true) || null;
+  await sql`insert into gallery_artworks(id,slug,title,description,installation,image_path,thumbnail_path,alt_text,method_summary,rights_basis,publication_consent_id,art_version,seed,event_hash,created_by)
+    values(${key},${slug},${textField(body.title, 120)},${textField(body.description, 2000)},${installation},${body.image_path},${body.thumbnail_path},${textField(body.alt_text, 500)},${textField(body.method_summary, 1000)},${rights},${consent},${artVersion},${seed},${eventHash},${member})`;
 }

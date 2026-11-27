@@ -91,3 +91,5 @@ Phase 7A found no framework change needed for the static security audit. Future 
 ## Vercel release integration
 
 The server-rendered Gallery and the private platform share the Next.js runtime. The framework layout and generative engine remain usable when private services are unavailable. Layout checks cover desktop, tablet and phone widths. Physical-device, assistive-technology and sustained rendering checks remain part of hosted review.
+
+The generative-art upgrade remains a local renderer layer inside the existing installation. Quality selection changes geometry density and DPR without changing interaction meaning. Reduced motion, Canvas fallback, and the text representation remain separate framework responsibilities.

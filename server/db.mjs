@@ -38,9 +38,10 @@ export function matchesPassword(password, hash) {
   );
 }
 export class HttpError extends Error {
-  constructor(status, message) {
+  constructor(status, message, headers = {}) {
     super(message);
     this.status = status;
+    this.headers = headers;
   }
 }
 export function requireThat(test, status, message) {
@@ -67,8 +68,9 @@ export async function audit(
   action,
   target = null,
   type = "operator",
+  details = {},
 ) {
-  await sql`insert into audit_events (id,actor_type,actor_id,action,target_id) values (${id()},${type},${actor},${action},${target})`;
+  await sql`insert into audit_events (id,actor_type,actor_id,action,target_id,details_json) values (${id()},${type},${actor},${action},${target},${JSON.stringify(details)})`;
 }
 export async function limit(key, maximum, seconds) {
   const [row] = await transaction(
@@ -77,5 +79,8 @@ export async function limit(key, maximum, seconds) {
     on conflict(bucket) do update set count = case when rate_limits.resets_at <= extract(epoch from now()) then 1 else rate_limits.count+1 end,
     resets_at = case when rate_limits.resets_at <= extract(epoch from now()) then excluded.resets_at else rate_limits.resets_at end returning count`,
   );
-  requireThat(row.count <= maximum, 429, "Too many requests.");
+  if (row.count > maximum)
+    throw new HttpError(429, "Too many requests. Retry later.", {
+      "Retry-After": String(seconds),
+    });
 }

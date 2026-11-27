@@ -22,3 +22,11 @@ To import rights-cleared artwork privately, run `npm run art:import -- first-stu
 See the [Vercel setup and release guide](docs/vercel-release.md) for staging, migration, domain setup and promotion.
 
 The [launch decision](docs/launch-go-no-go.md) tracks what still needs verification in your account.
+
+## Safe Public launch mode
+
+The final launch pass adds server-enforced System Gates, a master external-agent pause, expiring single-use invitations, scoped agent states, per-minute/hour/day and global limits, separate response approval and send actions, and an auditable deterministic Translator. External Relay access remains closed by default.
+
+The Other Shore version 2 renderer combines deterministic flow fields, growth, orbitals, Fibonacci fragments, traces, and light around an independent Third Structure. It supports High, Balanced, and Low modes, reduced motion, WebGL2, Canvas 2D, and a text fallback without runtime network or AI calls.
+
+See [System Gates](docs/system-gates.md), [agent launch security](docs/agent-launch-security.md), [Translator verification](docs/translator-verification.md), [generative art v2](docs/generative-art-v2.md), and the [pilot plan](docs/launch-pilot.md).

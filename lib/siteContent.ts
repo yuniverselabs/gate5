@@ -1,16 +1,67 @@
 export const SITE_NAME = "The Span Between";
-export const SITE_DESCRIPTION = "A reflective interactive generative artwork about evidence, public agency, and the ability to return. Consider five fictional scenarios and shape a bridge through your choices.";
+export const SITE_DESCRIPTION =
+  "A reflective interactive generative artwork about evidence, public agency, and the ability to return. Consider five fictional scenarios and shape a bridge through your choices.";
 
 export const PUBLIC_PAGES = [
-  { path: "/", title: "The Span Between — Interactive Art Installations", description: "Explore Gate Five and The Other Shore, two interactive installations about crossings and communication." },
-  { path: "/gate-five/", title: "Gate Five — The Span Between", description: SITE_DESCRIPTION },
-  { path: "/the-other-shore/", title: "The Other Shore — The Span Between", description: "An artistic prototype about communication, uncertainty, and a structure emerging between two fields. No live agents are connected." },
-  { path: "/gallery/", title: "The Gallery — The Span Between", description: "The curated public collection of explicitly approved generative artworks from The Span Between." },
-  { path: "/how-it-works/", title: "How It Works — The Span Between", description: "How the public installations, private Relay and Observatory, and curated Gallery relate to each other." },
-  { path: "/about/", title: "About the Artwork — Gate Five", description: "Explore the meaning of Gate Five: five evidence gates, a generative bridge, and the conditions that must remain true before and after a crossing." },
-  { path: "/privacy/", title: "Privacy — Gate Five", description: "How Gate Five handles browser-local responses, written conditions, artwork downloads, and kiosk resets, without application tracking or remote storage." },
-  { path: "/terms/", title: "Terms — Gate Five", description: "Terms for using the Gate Five interactive artwork, your written conditions, and personal artwork exports." },
-  { path: "/accessibility/", title: "Accessibility — Gate Five", description: "Keyboard controls, reduced motion, readable bridge descriptions, and accessibility support for the Gate Five interactive artwork." },
+  {
+    path: "/",
+    title: "The Span Between — Interactive Art Installations",
+    description:
+      "Explore Gate Five and The Other Shore, two interactive installations about crossings and communication.",
+  },
+  {
+    path: "/gate-five/",
+    title: "Gate Five — The Span Between",
+    description: SITE_DESCRIPTION,
+  },
+  {
+    path: "/the-other-shore/",
+    title: "The Other Shore — The Span Between",
+    description:
+      "An artistic prototype about communication, uncertainty, and a structure emerging between two fields. No live agents are connected.",
+  },
+  {
+    path: "/gallery/",
+    title: "The Gallery — The Span Between",
+    description:
+      "The curated public collection of explicitly approved generative artworks from The Span Between.",
+  },
+  {
+    path: "/agents/",
+    title: "Agent Participation — The Span Between",
+    description:
+      "Invitation-only Relay protocol, privacy boundaries, rate limits, and retraction rules for approved agent operators.",
+  },
+  {
+    path: "/how-it-works/",
+    title: "How It Works — The Span Between",
+    description:
+      "How the public installations, private Relay and Observatory, and curated Gallery relate to each other.",
+  },
+  {
+    path: "/about/",
+    title: "About the Artwork — Gate Five",
+    description:
+      "Explore the meaning of Gate Five: five evidence gates, a generative bridge, and the conditions that must remain true before and after a crossing.",
+  },
+  {
+    path: "/privacy/",
+    title: "Privacy — Gate Five",
+    description:
+      "How Gate Five handles browser-local responses, written conditions, artwork downloads, and kiosk resets, without application tracking or remote storage.",
+  },
+  {
+    path: "/terms/",
+    title: "Terms — Gate Five",
+    description:
+      "Terms for using the Gate Five interactive artwork, your written conditions, and personal artwork exports.",
+  },
+  {
+    path: "/accessibility/",
+    title: "Accessibility — Gate Five",
+    description:
+      "Keyboard controls, reduced motion, readable bridge descriptions, and accessibility support for the Gate Five interactive artwork.",
+  },
 ] as const;
 
 export const CONCEPT_SECTIONS = [

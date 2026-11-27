@@ -1,8 +1,15 @@
 import type { ArtScene, Stroke } from "../core/ArtEngine";
 
 const colors: Record<Stroke["layer"], [number, number, number]> = {
-  established: [0.773, 0.682, 0.529], unresolved: [0.561, 0.682, 0.69],
-  relationship: [0.922, 0.82, 0.667], trace: [0.631, 0.545, 0.522],
+  established: [0.773, 0.682, 0.529],
+  unresolved: [0.561, 0.682, 0.69],
+  relationship: [0.922, 0.82, 0.667],
+  flow: [0.443, 0.561, 0.545],
+  growth: [0.678, 0.761, 0.616],
+  orbital: [0.51, 0.616, 0.627],
+  fragment: [0.788, 0.678, 0.514],
+  trace: [0.631, 0.545, 0.522],
+  light: [0.941, 0.851, 0.678],
 };
 
 const vertexSource = `#version 300 es
@@ -27,8 +34,16 @@ function shader(gl: WebGL2RenderingContext, type: number, source: string) {
 }
 
 /** Returns false if WebGL2 is unavailable; the caller can then use Canvas 2D. */
-export function renderWebGL2(canvas: HTMLCanvasElement, scene: ArtScene): boolean {
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "low-power" });
+export function renderWebGL2(
+  canvas: HTMLCanvasElement,
+  scene: ArtScene,
+  phase = 0,
+): boolean {
+  const gl = canvas.getContext("webgl2", {
+    antialias: true,
+    alpha: false,
+    powerPreference: "low-power",
+  });
   if (!gl || gl.isContextLost()) return false;
   const vertex = shader(gl, gl.VERTEX_SHADER, vertexSource);
   const fragment = shader(gl, gl.FRAGMENT_SHADER, fragmentSource);
@@ -38,24 +53,45 @@ export function renderWebGL2(canvas: HTMLCanvasElement, scene: ArtScene): boolea
     return false;
   }
   const program = gl.createProgram();
-  if (!program) { gl.deleteShader(vertex); gl.deleteShader(fragment); return false; }
+  if (!program) {
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    return false;
+  }
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment); return false;
+    gl.deleteProgram(program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    return false;
   }
   const values: number[] = [];
-  scene.strokes.forEach((stroke) => {
+  scene.strokes.forEach((stroke, strokeIndex) => {
     const color = colors[stroke.layer];
+    const drift =
+      stroke.layer === "flow" || stroke.layer === "light"
+        ? Math.sin(phase + strokeIndex * 0.7) * 0.003
+        : 0;
     for (let i = 1; i < stroke.points.length; i++) {
       for (const point of [stroke.points[i - 1], stroke.points[i]]) {
-        values.push(point.x * 2 - 1, 1 - point.y * 2, ...color, stroke.opacity);
+        values.push(
+          point.x * 2 - 1,
+          1 - (point.y + drift) * 2,
+          ...color,
+          stroke.opacity,
+        );
       }
     }
   });
   const buffer = gl.createBuffer();
-  if (!buffer) { gl.deleteProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment); return false; }
+  if (!buffer) {
+    gl.deleteProgram(program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    return false;
+  }
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clearColor(0.067, 0.114, 0.125, 1);
   gl.clear(gl.COLOR_BUFFER_BIT);
@@ -68,7 +104,14 @@ export function renderWebGL2(canvas: HTMLCanvasElement, scene: ArtScene): boolea
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, stride, 0);
   gl.enableVertexAttribArray(color);
-  gl.vertexAttribPointer(color, 4, gl.FLOAT, false, stride, 2 * Float32Array.BYTES_PER_ELEMENT);
+  gl.vertexAttribPointer(
+    color,
+    4,
+    gl.FLOAT,
+    false,
+    stride,
+    2 * Float32Array.BYTES_PER_ELEMENT,
+  );
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.drawArrays(gl.LINES, 0, values.length / 6);

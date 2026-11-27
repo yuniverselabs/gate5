@@ -171,13 +171,18 @@ try {
     viewer = await login("viewer");
   const crossOrigin = await fetch(api + "operator/controls/", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Origin: "https://other.invalid", Cookie: owner.cookie, "X-CSRF-Token": owner.csrf },
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "https://other.invalid",
+      Cookie: owner.cookie,
+      "X-CSRF-Token": owner.csrf,
+    },
     body: JSON.stringify({ name: "maintenance_mode", paused: false }),
   });
   assert.equal(crossOrigin.status, 403);
-  await request("operator/agents", 503, {
+  await request("operator/invitations", 503, {
     ...owner,
-    body: { display_name: "test" },
+    body: { label: "closed", scopes: ["relay:write"], expires_in_hours: 1 },
   });
   await request("operator/controls", 403, {
     ...viewer,
@@ -237,15 +242,57 @@ try {
     });
   await stop();
   await start(true); // only this isolated loopback test process permits synthetic agent traffic
-  const register = async () =>
-    (
-      await request("operator/agents", 201, {
+  for (const name of [
+    "relay_enabled",
+    "new_agent_invites_enabled",
+    "agent_read_enabled",
+    "agent_write_enabled",
+    "outbound_replies_enabled",
+  ])
+    await request("operator/controls", 200, {
+      ...owner,
+      body: { name, enabled: true, confirmation: `OPEN ${name}` },
+    });
+  const register = async (display_name = "Synthetic integration") => {
+    const invitation = await (
+      await request("operator/invitations", 201, {
         ...owner,
-        body: { display_name: "Synthetic integration" },
+        body: {
+          label: display_name,
+          scopes: ["relay:write", "relay:read-own", "relay:read-approved"],
+          expires_in_hours: 1,
+        },
       })
     ).json();
+    const enrolled = await (
+      await request("enroll", 201, {
+        body: { invitation: invitation.invitation_secret, display_name },
+      })
+    ).json();
+    await request("enroll", 410, {
+      body: { invitation: invitation.invitation_secret, display_name },
+    });
+    return enrolled;
+  };
+  const expired = await (
+    await request("operator/invitations", 201, {
+      ...owner,
+      body: {
+        label: "Expired fixture",
+        scopes: ["relay:read-own"],
+        expires_in_hours: 1,
+      },
+    })
+  ).json();
+  await transaction(
+    (sql) =>
+      sql`update agent_invitations set expires_at=now()-interval '1 minute' where id=${expired.invitation_id}`,
+  );
+  await request("enroll", 410, {
+    body: { invitation: expired.invitation_secret, display_name: "Expired" },
+  });
   const a = await register(),
-    other = await register(),
+    other = await register("Other synthetic integration"),
     opts = {
       token: a.credential,
       key: secret(),
@@ -255,7 +302,65 @@ try {
     await request("relay/messages", 201, opts)
   ).json();
   await request("relay/messages", 200, opts);
+  await request("relay/messages/" + m, 200, { token: a.credential });
   await request("relay/threads/" + t, 404, { token: other.credential });
+  await request("relay/messages/" + m, 404, { token: other.credential });
+  const otherThread = await (
+    await request("relay/messages", 201, {
+      token: other.credential,
+      key: secret(),
+      body: { message: "Other agent message", subject: "Other thread" },
+    })
+  ).json();
+  await request("relay/messages", 404, {
+    token: a.credential,
+    key: secret(),
+    body: { message: "Isolation check", thread_id: otherThread.thread_id },
+  });
+  await request("relay/messages", 201, {
+    token: a.credential,
+    key: secret(),
+    body: { message: "Minute ceiling", subject: "Limited" },
+  });
+  await request("relay/messages", 429, {
+    token: a.credential,
+    key: secret(),
+    body: { message: "Minute ceiling exceeded", subject: "Limited" },
+  });
+  await request("operator/agents/" + other.agent_id + "/restrict", 200, {
+    ...owner,
+    body: {},
+  });
+  await request("relay/messages", 403, {
+    token: other.credential,
+    key: secret(),
+    body: { message: "Restricted write", thread_id: otherThread.thread_id },
+  });
+  await request("relay/messages", 400, {
+    token: a.credential,
+    key: secret(),
+    body: { message: "x".repeat(8193), subject: "Oversize" },
+  });
+  await request("operator/controls", 200, {
+    ...owner,
+    body: { name: "translator_enabled", enabled: false },
+  });
+  await request("operator/messages/" + m + "/translation", 503, {
+    ...owner,
+    body: { method: "manual", decoded_text: "", interpretation: "Hypothesis" },
+  });
+  await request("operator/controls", 200, {
+    ...owner,
+    body: { name: "translator_enabled", enabled: true },
+  });
+  await request("operator/messages/" + m + "/translation", 200, {
+    ...owner,
+    body: {
+      method: "manual",
+      decoded_text: "",
+      interpretation: "Human hypothesis",
+    },
+  });
   const { id: d } = await (
     await request("operator/threads/" + t + "/drafts", 201, {
       ...owner,
@@ -273,16 +378,39 @@ try {
   assert.equal(
     (await (await request("relay/inbox", 200, { token: a.credential })).json())
       .messages.length,
+    0,
+  );
+  await request("operator/drafts/" + d + "/send", 403, {
+    ...viewer,
+    body: {},
+  });
+  await request("operator/drafts/" + d + "/send", 200, {
+    ...owner,
+    body: {},
+  });
+  assert.equal(
+    (await (await request("relay/inbox", 200, { token: a.credential })).json())
+      .messages.length,
     1,
   );
-  await request("operator/controls", 200, {
+  await request("operator/emergency", 200, {
     ...owner,
-    body: { name: "relay_paused", paused: true },
+    body: { paused: true },
   });
-  await request("relay/messages/" + m + "/revise", 503, {
+  await request("relay/threads", 503, { token: a.credential });
+  await request("relay/messages/" + m + "/retract", 503, {
     token: a.credential,
-    body: { action: "correct", replacement_text: "A correction" },
+    body: {},
   });
+  await request("operator/emergency", 200, {
+    ...owner,
+    body: { paused: false },
+  });
+  for (const name of ["relay_enabled", "agent_read_enabled"])
+    await request("operator/controls", 200, {
+      ...owner,
+      body: { name, enabled: true, confirmation: `OPEN ${name}` },
+    });
   await request("operator/agents/" + a.agent_id + "/revoke", 200, {
     ...owner,
     body: {},
@@ -302,7 +430,7 @@ try {
     "[removed after 90 days]",
   );
   console.log(
-    "Next/Postgres integration passed: closed Relay, sessions, roles, CSRF, asset publication and withdrawal, thread isolation, idempotency, approval, revocation and retention.",
+    "Next/Postgres integration passed: safe-public defaults, system gates, emergency pause, single-use and expired invitations, scopes, size limits, translator pause, approval/send separation, isolation, revocation, Gallery withdrawal and retention.",
   );
 } finally {
   await stop();

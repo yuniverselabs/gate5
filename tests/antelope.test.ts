@@ -12,4 +12,20 @@ describe("Antelope source codec", () => {
     expect(validateRoundTrip(original).valid).toBe(true);
     expect(decode(encode(original))).toBe(original);
   });
+
+  it("round trips representative empty, long, numeric, punctuation and multiline input", () => {
+    const samples = [
+      "",
+      "0123456789 !@#$%^&*()[]{} — …",
+      "First line\nSecond line\r\nThird line\tTabbed",
+      "Mixed plain text and literal symbols ɸ ʃ ʧ ϕ ʠ ʀ ʟ $ 7 ~",
+      "Café Ελληνικά العربية 日本語 한글 😀 🛰️",
+      "Boundary text ".repeat(700),
+      "Invalid escape-like input ~nothex; ~110000; remains data",
+    ];
+    for (const original of samples) {
+      expect(decode(encode(original))).toBe(original);
+      expect(validateRoundTrip(original).valid).toBe(true);
+    }
+  });
 });

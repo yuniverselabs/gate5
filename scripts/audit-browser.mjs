@@ -125,6 +125,9 @@ try {
   await navigate("/relay/");
   assert.ok(await evaluate("document.body.textContent.includes('Credentials are required.')"));
   assert.ok(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Relay shell fits mobile");
+  await navigate("/agents/");
+  assert.ok(await evaluate("document.body.textContent.includes('External agent access is closed')"));
+  assert.ok(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Agent protocol page fits mobile");
   await navigate("/observatory/");
   assert.ok(await evaluate("document.body.textContent.includes('Sign in with an invited operator account.')"));
   assert.ok(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Observatory login fits mobile");
@@ -135,7 +138,7 @@ try {
     writeFileSync(join(artifacts,`home-${width}.png`),Buffer.from((await send("Page.captureScreenshot")).data,"base64"));
   }
   const externalRequests = [...requests].filter((url) => !url.startsWith(origin) && !url.startsWith("data:"));
-  console.log(JSON.stringify({ artifacts, errors, externalRequests, checks: ["opening explanation", "mobile About layout", "full-width Gate Two desktop", "full-width Gate Three tablet", "full-width Gate Four mobile", "all five gates with notes", "all ten conditions", "reset storage", "kiosk/Observatory", "The Other Shore mobile interaction", "How It Works", "Gallery", "Relay shell", "Observatory login"] }, null, 2));
+  console.log(JSON.stringify({ artifacts, errors, externalRequests, checks: ["opening explanation", "mobile About layout", "full-width Gate Two desktop", "full-width Gate Three tablet", "full-width Gate Four mobile", "all five gates with notes", "all ten conditions", "reset storage", "kiosk/Observatory", "The Other Shore mobile interaction", "How It Works", "Gallery", "Relay shell", "agent protocol page", "Observatory login"] }, null, 2));
   assert.equal(externalRequests.length, 0, "No external application requests");
   assert.equal(errors.length, 0, "No meaningful browser console errors");
 } finally {

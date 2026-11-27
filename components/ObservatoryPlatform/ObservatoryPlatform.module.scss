@@ -1,37 +1,293 @@
-.page { min-height: 100vh; background: #0c171a; color: #f1e9dc; }
-.page :global(.nacci-button) { min-height: 44px; }
-.page :global(.nacci-button--secondary) { border-color: #607a7b; color: #f1e9dc; }
-.eyebrow { color: #a7c5c1; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
-.login { max-width: 600px; margin: 5vh auto; padding: clamp(24px, 5vw, 55px); border: 1px solid #587577; background: #17272a; }
-.login h1, .header h1 { font: 400 clamp(42px, 6vw, 80px)/1 var(--nacci-font-display); letter-spacing: -.045em; margin: 13px 0 21px; }
-.login p, .header p, .panel p { line-height: 1.6; }
-.login form, .panel form { display: grid; gap: 18px; margin-block: 34px; }
-.login label, .panel label { display: grid; gap: 8px; color: #d1dbd5; font-size: 14px; }
-.login input, .panel input, .panel textarea, .panel select { width: 100%; padding: 13px; border: 1px solid #76908a; border-radius: 3px; background: #101d20; color: #f1e9dc; }
-.panel textarea { min-height: 100px; resize: vertical; }
-.login a { color: #ecd3ab; }
-.header { display: flex; justify-content: space-between; align-items: flex-start; gap: 21px; padding-top: 34px; }
-.header > div { max-width: 780px; }
-.nav { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #516a6c; }
-.nav button { min-height: 48px; padding: 10px 18px; border: 0; border-bottom: 2px solid transparent; background: none; color: #c7d6d1; cursor: pointer; }
-.nav button[aria-current="page"] { color: #f4dbb5; border-bottom-color: #f4dbb5; }
-.status { min-height: 22px; color: #efd1a0; font-size: 13px; }
-.panel { min-height: 420px; height: 100%; padding: clamp(21px, 3vw, 48px); border: 1px solid #3d595a; background: #162529; }
-.panel h2 { font: 400 clamp(29px, 3vw, 45px)/1.1 var(--nacci-font-display); margin: 10px 0 27px; }
-.list, .messages, .controls { display: grid; gap: 13px; padding: 0; list-style: none; }
-.list li, .messages li, .controls li { display: grid; gap: 8px; padding: 15px 0; border-top: 1px solid #415a5b; overflow-wrap: anywhere; }
-.list button { display: grid; gap: 8px; width: 100%; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.list span, .messages span { color: #a9c2be; font-size: 12px; }
-.list :global(.nacci-cluster) button { width: auto; }
-.messages p { white-space: pre-wrap; }
-.messages button, .list > li > button:last-child { justify-self: start; min-height: 44px; border: 0; background: none; color: #efcf9e; text-decoration: underline; cursor: pointer; }
-.controls li { grid-template-columns: 1fr auto; align-items: center; }
-.credential { display: grid; gap: 13px; padding: 13px; border: 1px solid #a98358; }
-.credential code { overflow-wrap: anywhere; }
-.encoded { white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; border: 1px solid #526d68; background: #0d1c1f; font: 14px/1.6 ui-monospace, monospace; }
-.passwordPanel { max-width: 610px; margin-bottom: 48px; padding: 21px; border: 1px solid #526d68; }
-.passwordPanel summary { cursor: pointer; min-height: 44px; }
-.passwordPanel form { display: grid; gap: 18px; margin-top: 20px; }
-.passwordPanel label { display: grid; gap: 8px; }
-.passwordPanel input { width: 100%; padding: 13px; border: 1px solid #76908a; background: #101d20; color: inherit; }
-@media (max-width: 768px) { .header { flex-direction: column; } .controls li { grid-template-columns: 1fr; } }
+.page {
+  min-height: 100vh;
+  background: #0c171a;
+  color: #f1e9dc;
+}
+.page :global(.nacci-button) {
+  min-height: 44px;
+}
+.page :global(.nacci-button--secondary) {
+  border-color: #607a7b;
+  color: #f1e9dc;
+}
+.eyebrow {
+  color: #a7c5c1;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.login {
+  max-width: 600px;
+  margin: 5vh auto;
+  padding: clamp(24px, 5vw, 55px);
+  border: 1px solid #587577;
+  background: #17272a;
+}
+.login h1,
+.header h1 {
+  font: 400 clamp(42px, 6vw, 80px)/1 var(--nacci-font-display);
+  letter-spacing: -0.045em;
+  margin: 13px 0 21px;
+}
+.login p,
+.header p,
+.panel p {
+  line-height: 1.6;
+}
+.login form,
+.panel form {
+  display: grid;
+  gap: 18px;
+  margin-block: 34px;
+}
+.login label,
+.panel label {
+  display: grid;
+  gap: 8px;
+  color: #d1dbd5;
+  font-size: 14px;
+}
+.login input,
+.panel input,
+.panel textarea,
+.panel select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #76908a;
+  border-radius: 3px;
+  background: #101d20;
+  color: #f1e9dc;
+}
+.panel textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.login a {
+  color: #ecd3ab;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 21px;
+  padding-top: 34px;
+}
+.header > div {
+  max-width: 780px;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #516a6c;
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-bottom: 2px solid transparent;
+  color: #c7d6d1;
+  text-decoration: none;
+}
+.nav a[aria-current="page"] {
+  color: #f4dbb5;
+  border-bottom-color: #f4dbb5;
+}
+.status {
+  min-height: 22px;
+  color: #efd1a0;
+  font-size: 13px;
+}
+.panel {
+  min-height: 420px;
+  height: 100%;
+  padding: clamp(21px, 3vw, 48px);
+  border: 1px solid #3d595a;
+  background: #162529;
+}
+.panel h2 {
+  font: 400 clamp(29px, 3vw, 45px)/1.1 var(--nacci-font-display);
+  margin: 10px 0 27px;
+}
+.list,
+.messages,
+.controls {
+  display: grid;
+  gap: 13px;
+  padding: 0;
+  list-style: none;
+}
+.list li,
+.messages li,
+.controls li {
+  display: grid;
+  gap: 8px;
+  padding: 15px 0;
+  border-top: 1px solid #415a5b;
+  overflow-wrap: anywhere;
+}
+.list button {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.list span,
+.messages span {
+  color: #a9c2be;
+  font-size: 12px;
+}
+.list :global(.nacci-cluster) button {
+  width: auto;
+}
+.messages p {
+  white-space: pre-wrap;
+}
+.messages button,
+.list > li > button:last-child {
+  justify-self: start;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: #efcf9e;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.controls li {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.controls span {
+  display: grid;
+  gap: 5px;
+}
+.controls small {
+  color: #a9c2be;
+  letter-spacing: 0.12em;
+}
+.credential {
+  display: grid;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid #a98358;
+}
+.credential code {
+  overflow-wrap: anywhere;
+}
+.encoded {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  border: 1px solid #526d68;
+  background: #0d1c1f;
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+}
+.passwordPanel {
+  max-width: 610px;
+  margin-bottom: 48px;
+  padding: 21px;
+  border: 1px solid #526d68;
+}
+.passwordPanel summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.passwordPanel form {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+}
+.passwordPanel label {
+  display: grid;
+  gap: 8px;
+}
+.passwordPanel input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #76908a;
+  background: #101d20;
+  color: inherit;
+}
+.mode {
+  text-transform: uppercase;
+}
+.safe {
+  color: #bcd8b8;
+}
+.warning {
+  color: #f0bd8f;
+}
+.emergency {
+  border-color: #8d6148;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0;
+}
+.metrics div {
+  padding: 13px;
+  border-top: 1px solid #415a5b;
+}
+.metrics dt {
+  color: #a9c2be;
+  font-size: 12px;
+}
+.metrics dd {
+  margin: 5px 0 0;
+  font: 400 26px/1 var(--nacci-font-display);
+}
+.agentGrid {
+  display: grid;
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+.agentGrid li {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #415a5b;
+}
+.agentGrid li > div {
+  display: grid;
+  gap: 7px;
+}
+.agentGrid span {
+  color: #a9c2be;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.agentGrid button,
+.panel fieldset button {
+  min-height: 44px;
+}
+.panel fieldset {
+  display: grid;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #526d68;
+}
+.panel fieldset label {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+.panel fieldset input {
+  width: auto;
+}
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+  }
+  .controls li {
+    grid-template-columns: 1fr;
+  }
+}

@@ -14,14 +14,30 @@ CREATE TABLE IF NOT EXISTS system_controls (
   id INTEGER PRIMARY KEY CHECK (id = 1), relay_paused INTEGER NOT NULL DEFAULT 1,
   outbound_paused INTEGER NOT NULL DEFAULT 1, models_paused INTEGER NOT NULL DEFAULT 1,
   publication_paused INTEGER NOT NULL DEFAULT 1, maintenance_mode INTEGER NOT NULL DEFAULT 1,
+  system_mode TEXT NOT NULL DEFAULT 'safe_public' CHECK (system_mode IN ('safe_public','pilot','paused')),
+  emergency_paused INTEGER NOT NULL DEFAULT 0 CHECK (emergency_paused IN (0,1)),
+  relay_enabled INTEGER NOT NULL DEFAULT 0 CHECK (relay_enabled IN (0,1)),
+  new_agent_invites_enabled INTEGER NOT NULL DEFAULT 0 CHECK (new_agent_invites_enabled IN (0,1)),
+  agent_read_enabled INTEGER NOT NULL DEFAULT 0 CHECK (agent_read_enabled IN (0,1)),
+  agent_write_enabled INTEGER NOT NULL DEFAULT 0 CHECK (agent_write_enabled IN (0,1)),
+  translator_enabled INTEGER NOT NULL DEFAULT 1 CHECK (translator_enabled IN (0,1)),
+  ai_interpretation_enabled INTEGER NOT NULL DEFAULT 0 CHECK (ai_interpretation_enabled IN (0,1)),
+  outbound_replies_enabled INTEGER NOT NULL DEFAULT 0 CHECK (outbound_replies_enabled IN (0,1)),
+  public_agent_art_enabled INTEGER NOT NULL DEFAULT 0 CHECK (public_agent_art_enabled IN (0,1)),
+  global_daily_message_ceiling INTEGER NOT NULL DEFAULT 500 CHECK (global_daily_message_ceiling BETWEEN 1 AND 10000),
+  global_ai_interpretation_ceiling INTEGER NOT NULL DEFAULT 0 CHECK (global_ai_interpretation_ceiling BETWEEN 0 AND 1000),
+  global_monthly_ai_cost_cents INTEGER NOT NULL DEFAULT 0 CHECK (global_monthly_ai_cost_cents BETWEEN 0 AND 1000000),
   updated_by TEXT, updated_at timestamptz NOT NULL DEFAULT now()
 );
 INSERT INTO system_controls (id) VALUES (1) ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS agents (
-  id TEXT PRIMARY KEY, display_name TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active'
-    CHECK (status IN ('active','suspended','revoked')),
-  scopes_json TEXT NOT NULL DEFAULT '["messages:write","threads:read"]',
+  id TEXT PRIMARY KEY, display_name TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','active','restricted','suspended','revoked')),
+  scopes_json TEXT NOT NULL DEFAULT '["relay:write","relay:read-own"]',
+  rate_limit_per_minute INTEGER NOT NULL DEFAULT 2 CHECK (rate_limit_per_minute BETWEEN 1 AND 20),
   rate_limit_per_hour INTEGER NOT NULL DEFAULT 20 CHECK (rate_limit_per_hour BETWEEN 1 AND 500),
+  rate_limit_per_day INTEGER NOT NULL DEFAULT 100 CHECK (rate_limit_per_day BETWEEN 1 AND 5000),
+  max_active_threads INTEGER NOT NULL DEFAULT 10 CHECK (max_active_threads BETWEEN 1 AND 100),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS agent_credentials (
@@ -51,7 +67,7 @@ CREATE TABLE IF NOT EXISTS message_translations (
 );
 CREATE TABLE IF NOT EXISTS response_drafts (
   id TEXT PRIMARY KEY, thread_id TEXT NOT NULL REFERENCES relay_threads(id), content TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','sent')),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','sent','rejected')),
   created_by TEXT NOT NULL REFERENCES observatory_members(id), approved_by TEXT REFERENCES observatory_members(id),
   approved_at timestamptz, sent_at timestamptz, created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -75,6 +91,7 @@ CREATE TABLE IF NOT EXISTS gallery_artworks (
   visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private','public')),
   rights_basis TEXT NOT NULL CHECK (rights_basis IN ('platform-original','visitor-permission','agent-permission')),
   publication_consent_id TEXT,
+  art_version TEXT NOT NULL DEFAULT 'uploaded-v1', seed TEXT, event_hash TEXT,
   created_by TEXT NOT NULL REFERENCES observatory_members(id), approved_by TEXT REFERENCES observatory_members(id),
   created_at timestamptz NOT NULL DEFAULT now(), published_at timestamptz, withdrawn_at timestamptz,
   CHECK (status != 'published' OR (visibility = 'public' AND approved_by IS NOT NULL AND published_at IS NOT NULL))
@@ -82,7 +99,7 @@ CREATE TABLE IF NOT EXISTS gallery_artworks (
 CREATE INDEX IF NOT EXISTS gallery_public_idx ON gallery_artworks(status, visibility, installation, published_at DESC, id DESC);
 CREATE TABLE IF NOT EXISTS audit_events (
   id TEXT PRIMARY KEY, actor_type TEXT NOT NULL CHECK (actor_type IN ('operator','agent','system')),
-  actor_id TEXT, action TEXT NOT NULL, target_type TEXT, target_id TEXT,
+  actor_id TEXT, action TEXT NOT NULL, target_type TEXT, target_id TEXT, details_json TEXT NOT NULL DEFAULT '{}',
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS rate_limits (
@@ -98,3 +115,38 @@ CREATE TABLE IF NOT EXISTS private_assets (
   bytes bytea NOT NULL CHECK(octet_length(bytes) BETWEEN 1 AND 4000000)
 );
 CREATE INDEX IF NOT EXISTS audit_time ON audit_events(created_at DESC);
+
+-- Idempotent upgrades for databases created by the pre-agent release candidate.
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS system_mode TEXT NOT NULL DEFAULT 'safe_public';
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS emergency_paused INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS relay_enabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS new_agent_invites_enabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS agent_read_enabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS agent_write_enabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS translator_enabled INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS ai_interpretation_enabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS outbound_replies_enabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS public_agent_art_enabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS global_daily_message_ceiling INTEGER NOT NULL DEFAULT 500;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS global_ai_interpretation_ceiling INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE system_controls ADD COLUMN IF NOT EXISTS global_monthly_ai_cost_cents INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS rate_limit_per_minute INTEGER NOT NULL DEFAULT 2;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS rate_limit_per_day INTEGER NOT NULL DEFAULT 100;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS max_active_threads INTEGER NOT NULL DEFAULT 10;
+ALTER TABLE gallery_artworks ADD COLUMN IF NOT EXISTS art_version TEXT NOT NULL DEFAULT 'uploaded-v1';
+ALTER TABLE gallery_artworks ADD COLUMN IF NOT EXISTS seed TEXT;
+ALTER TABLE gallery_artworks ADD COLUMN IF NOT EXISTS event_hash TEXT;
+ALTER TABLE audit_events ADD COLUMN IF NOT EXISTS details_json TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE agents DROP CONSTRAINT IF EXISTS agents_status_check;
+ALTER TABLE agents ADD CONSTRAINT agents_status_check CHECK (status IN ('pending','active','restricted','suspended','revoked'));
+ALTER TABLE response_drafts DROP CONSTRAINT IF EXISTS response_drafts_status_check;
+ALTER TABLE response_drafts ADD CONSTRAINT response_drafts_status_check CHECK (status IN ('draft','approved','sent','rejected'));
+
+CREATE TABLE IF NOT EXISTS agent_invitations (
+  id TEXT PRIMARY KEY, label TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+  scopes_json TEXT NOT NULL, expires_at timestamptz NOT NULL,
+  max_uses INTEGER NOT NULL DEFAULT 1 CHECK (max_uses=1), uses INTEGER NOT NULL DEFAULT 0 CHECK (uses BETWEEN 0 AND 1),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','used','expired','revoked')),
+  created_by TEXT NOT NULL REFERENCES observatory_members(id), created_at timestamptz NOT NULL DEFAULT now(), used_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS invitations_status_expiry ON agent_invitations(status,expires_at);

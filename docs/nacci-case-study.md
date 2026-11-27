@@ -91,3 +91,5 @@ Phase 7A changed no Nacci components or layout rules. Security boundary checks a
 ## Next.js release candidate
 
 The installations retain the Nacci grid, keyboard controls and browser-based renderers. The Vercel port moves private operations and Gallery publication into server routes. Local browser checks exercise the horizontal desktop composition and stacked tablet and phone layouts through all five gates.
+
+The version 2 Other Shore field uses Nacci and Fibonacci ratios to set branch counts, fragment lengths, density ceilings, and negative-space zones. The Third Structure remains visually independent from both originating fields while the established layout and accessible controls remain intact.

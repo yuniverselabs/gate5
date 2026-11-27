@@ -2,6 +2,7 @@ import { transaction, limit, requireThat, HttpError } from "./db.mjs";
 import { operator } from "./operator.mjs";
 import { relay } from "./relay.mjs";
 import { artwork, collection, imageBytes } from "./gallery.mjs";
+import { enroll } from "./invitations.mjs";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -45,7 +46,7 @@ export async function handle(req, path) {
   try {
     const [area, ...parts] = path,
       write = req.method === "POST";
-    if (area === "relay")
+    if (area === "relay" || area === "enroll")
       requireThat(
         process.env.RELAY_EXTERNAL_ACCESS_ENABLED === "true",
         503,
@@ -60,7 +61,9 @@ export async function handle(req, path) {
         "Sign in required.",
       );
     if (area === "operator" && write) {
-      const protocol = process.env.VERCEL ? "https:" : new URL(req.url).protocol;
+      const protocol = process.env.VERCEL
+        ? "https:"
+        : new URL(req.url).protocol;
       const host = req.headers.get("host");
       requireThat(
         host && req.headers.get("origin") === protocol + "//" + host,
@@ -81,6 +84,10 @@ export async function handle(req, path) {
     }
     const result = await transaction(async (sql) => {
       if (area === "relay") return relay(sql, req, parts, b);
+      if (area === "enroll") {
+        requireThat(write && parts.length === 0, 404, "Unknown route.");
+        return enroll(sql, b);
+      }
       if (area === "operator") return operator(sql, req, parts, b);
       requireThat(!write, 405, "Read only.");
       if (area === "gallery" && !parts.length) {
@@ -98,6 +105,10 @@ export async function handle(req, path) {
       if (area === "media" && parts.length === 2)
         return { image: await imageBytes(sql, ...parts) };
       if (area === "art-events" && !parts.length) {
+        const [state] =
+          await sql`select emergency_paused,public_agent_art_enabled from system_controls where id=1`;
+        if (state.emergency_paused || !state.public_agent_art_enabled)
+          return { body: { events: [] } };
         const rows =
           await sql`select kind from art_events where public_approved=1 order by created_at desc,id desc limit 50`;
         return {
@@ -137,7 +148,10 @@ export async function handle(req, path) {
     });
   } catch (e) {
     if (e instanceof HttpError)
-      return Response.json({ error: e.message }, { status: e.status, headers });
+      return Response.json(
+        { error: e.message },
+        { status: e.status, headers: { ...headers, ...e.headers } },
+      );
     const status = e.code === "23505" ? 409 : e.code === "23503" ? 404 : 503;
     return Response.json(
       {
