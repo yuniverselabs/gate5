@@ -1,0 +1,88 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS observatory_members (
+  id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('owner','curator','viewer')),
+  can_approve INTEGER NOT NULL DEFAULT 0 CHECK (can_approve IN (0,1)),
+  active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS system_controls (
+  id INTEGER PRIMARY KEY CHECK (id = 1), relay_paused INTEGER NOT NULL DEFAULT 1,
+  outbound_paused INTEGER NOT NULL DEFAULT 1, models_paused INTEGER NOT NULL DEFAULT 1,
+  publication_paused INTEGER NOT NULL DEFAULT 1, maintenance_mode INTEGER NOT NULL DEFAULT 1,
+  updated_by TEXT, updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+INSERT OR IGNORE INTO system_controls (id) VALUES (1);
+CREATE TABLE IF NOT EXISTS agents (
+  id TEXT PRIMARY KEY, display_name TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active'
+    CHECK (status IN ('active','suspended','revoked')),
+  scopes_json TEXT NOT NULL DEFAULT '["messages:write","threads:read"]',
+  rate_limit_per_hour INTEGER NOT NULL DEFAULT 20 CHECK (rate_limit_per_hour BETWEEN 1 AND 500),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS agent_credentials (
+  id TEXT PRIMARY KEY, agent_id TEXT NOT NULL REFERENCES agents(id), token_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), expires_at TEXT, revoked_at TEXT
+);
+CREATE TABLE IF NOT EXISTS relay_threads (
+  id TEXT PRIMARY KEY, owner_agent_id TEXT NOT NULL REFERENCES agents(id), subject TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','paused','closed')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS relay_threads_owner_idx ON relay_threads(owner_agent_id, updated_at DESC);
+CREATE TABLE IF NOT EXISTS relay_messages (
+  id TEXT PRIMARY KEY, thread_id TEXT NOT NULL REFERENCES relay_threads(id), agent_id TEXT REFERENCES agents(id),
+  direction TEXT NOT NULL CHECK (direction IN ('incoming','outgoing')),
+  format TEXT NOT NULL CHECK (format IN ('plain','antelope','structured')),
+  content TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('received','quarantined','approved','responded','retracted')),
+  reply_to_id TEXT REFERENCES relay_messages(id), idempotency_key TEXT, request_hash TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (agent_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS relay_messages_thread_idx ON relay_messages(thread_id, created_at, id);
+CREATE TABLE IF NOT EXISTS message_translations (
+  id TEXT PRIMARY KEY, message_id TEXT NOT NULL REFERENCES relay_messages(id), method TEXT NOT NULL,
+  decoded_text TEXT, interpretation TEXT, created_by TEXT NOT NULL REFERENCES observatory_members(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS response_drafts (
+  id TEXT PRIMARY KEY, thread_id TEXT NOT NULL REFERENCES relay_threads(id), content TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','approved','sent')),
+  created_by TEXT NOT NULL REFERENCES observatory_members(id), approved_by TEXT REFERENCES observatory_members(id),
+  approved_at TEXT, sent_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS message_revisions (
+  id TEXT PRIMARY KEY, message_id TEXT NOT NULL REFERENCES relay_messages(id), replacement_text TEXT,
+  action TEXT NOT NULL CHECK (action IN ('correct','retract')),
+  agent_id TEXT REFERENCES agents(id), operator_id TEXT REFERENCES observatory_members(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS art_events (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, message_id TEXT REFERENCES relay_messages(id),
+  public_approved INTEGER NOT NULL DEFAULT 0 CHECK (public_approved IN (0,1)),
+  payload_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS gallery_artworks (
+  id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, description TEXT NOT NULL,
+  installation TEXT NOT NULL CHECK (installation IN ('gate-five','other-shore')),
+  image_path TEXT NOT NULL, thumbnail_path TEXT NOT NULL, alt_text TEXT NOT NULL,
+  method_summary TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft'
+    CHECK (status IN ('draft','review','published','withdrawn')),
+  visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private','public')),
+  rights_basis TEXT NOT NULL CHECK (rights_basis IN ('platform-original','visitor-permission','agent-permission')),
+  publication_consent_id TEXT,
+  created_by TEXT NOT NULL REFERENCES observatory_members(id), approved_by TEXT REFERENCES observatory_members(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), published_at TEXT, withdrawn_at TEXT,
+  CHECK (status != 'published' OR (visibility = 'public' AND approved_by IS NOT NULL AND published_at IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS gallery_public_idx ON gallery_artworks(status, visibility, installation, published_at DESC, id DESC);
+CREATE TABLE IF NOT EXISTS audit_events (
+  id TEXT PRIMARY KEY, actor_type TEXT NOT NULL CHECK (actor_type IN ('operator','agent','system')),
+  actor_id TEXT, action TEXT NOT NULL, target_type TEXT, target_id TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS rate_limits (
+  bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, resets_at INTEGER NOT NULL
+);

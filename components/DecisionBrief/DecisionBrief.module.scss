@@ -1,0 +1,39 @@
+.brief {
+  max-width: 52rem;
+  padding: var(--nacci-space-5) 0;
+  border-top: 1px solid var(--nacci-color-border);
+}
+
+.heading p {
+  color: var(--nacci-color-text-muted);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}
+
+.heading h2 {
+  margin: var(--nacci-space-2) 0 0;
+  font-family: var(--nacci-font-display);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 400;
+}
+
+.text {
+  overflow: visible;
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--nacci-color-text-soft);
+  font: 400 var(--nacci-font-sm)/1.75 var(--nacci-font-body);
+}
+
+.status {
+  min-height: 1.5em;
+  color: var(--nacci-color-text-muted);
+  font-size: var(--nacci-font-xs);
+}
+
+@media print {
+  .brief button,
+  .status {
+    display: none;
+  }
+}

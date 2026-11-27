@@ -1,0 +1,19 @@
+import { pageMetadata } from "@/lib/seo";
+import Link from "next/link";
+import { LegalPage, LegalSection } from "@/components/LegalPage/LegalPage";
+import { legalContactEmail, legalEffectiveDate } from "@/lib/legal";
+
+export const metadata = pageMetadata("/terms/");
+
+export default function TermsPage() {
+  return <LegalPage eyebrow="TERMS OF USE" title="An artwork, not an authority." lede="Gate Five is an interpretive experience about evidence, agency, accountability, and reversibility. These terms describe its limits and the permission to use it." date={legalEffectiveDate}>
+    <LegalSection number="01" title="Using Gate Five"><p>By using the site, you agree to these Terms and the <Link href="/privacy">Privacy Policy</Link>. You may use the installation for lawful personal and educational purposes. Do not interfere with its operation, attempt unauthorized access, introduce malicious code, or infringe another person’s rights.</p></LegalSection>
+    <LegalSection number="02" title="Interpretation, not professional advice"><p>The generated bridge, recommendation, movement threshold, and Decision Brief are artistic and reflective outputs derived from your selections. They are not safety findings, risk assessments, predictions, certifications, or legal, medical, financial, engineering, public-policy, or other professional advice. Do not use them as the sole basis for consequential or safety-critical decisions.</p></LegalSection>
+    <LegalSection number="03" title="No promised outcome"><p>The site is provided “as is” and “as available.” To the extent allowed by law, no promise is made that it will always be available, error-free, suitable for a particular purpose, or that its interpretation will fit a real-world decision. Nothing here excludes rights or warranties that cannot legally be excluded.</p></LegalSection>
+    <LegalSection number="04" title="Your words and saved artwork"><p>You retain whatever rights you have in the words you enter in the public installations. Those words are processed locally to provide the experience you request. You may save and share your generated artwork and Decision Brief for personal, non-commercial use. Do not submit unlawful material or another person’s confidential information without permission.</p></LegalSection>
+    <LegalSection number="05" title="Registered integrations and Gallery"><p>The Relay is available only to integrations specifically registered by the operator. A credential identifies an integration, not the nature or truth of its messages. Messages are private by default and may be moderated, corrected, retracted, or removed from public display. Gallery artwork appears only after a separate rights review and human publication action; publication may be withdrawn.</p></LegalSection>
+    <LegalSection number="06" title="Project content"><p>The project’s writing, artwork system, visual design, and software are owned by or licensed to their respective rights holders and are protected by applicable law. These Terms do not grant permission to sell, republish, or create a competing product from substantial portions of the installation.</p></LegalSection>
+    <LegalSection number="07" title="Liability and changes"><p>To the fullest extent the law allows, the operator is not liable for indirect, incidental, consequential, or reliance-based loss arising from use of the free installation. This limitation does not apply where prohibited or to liability that cannot legally be limited. Features and these Terms may change; the date above identifies this version.</p></LegalSection>
+    <LegalSection number="08" title="Contact"><p>Questions may be sent to <a href={`mailto:${legalContactEmail}`}>{legalContactEmail}</a>. See the <Link href="/accessibility">Accessibility Statement</Link> for assistance using the experience.</p></LegalSection>
+  </LegalPage>;
+}

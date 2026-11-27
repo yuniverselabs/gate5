@@ -1,0 +1,15 @@
+.shell { min-height: 100svh; padding: var(--nacci-space-6) 0 var(--nacci-space-7); background: radial-gradient(circle at 30% 15%,rgba(184,195,200,.06),transparent 28%),var(--nacci-color-bg); }
+.back { display: inline-flex; min-height: 44px; align-items: center; color: var(--nacci-color-text-muted); }
+.eyebrow { margin-top: var(--nacci-space-6)!important; color: var(--nacci-color-text-muted); font-size: 10px; letter-spacing: .2em; }
+.shell h1 { max-width: 58rem; margin: var(--nacci-space-3) 0!important; font: 400 clamp(3rem,8vw,7rem)/.95 var(--nacci-font-display); letter-spacing: -.045em; }
+.lede { max-width: 48rem; color: var(--nacci-color-text-soft); font-size: clamp(1rem,2vw,1.25rem); line-height: 1.7; }
+.date { margin-top: var(--nacci-space-4)!important; color: var(--nacci-color-text-muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.sections { margin-top: var(--nacci-space-6); }
+.sections section { display: grid; grid-template-columns: 55px minmax(0,1fr); gap: var(--nacci-space-4); padding: var(--nacci-space-5) 0; border-top: 1px solid var(--nacci-color-border); }
+.sections section:last-child { border-bottom: 1px solid var(--nacci-color-border); }
+.sections section > span { color: var(--gate-evidence); font-size: 10px; letter-spacing: .18em; }
+.sections h2 { margin: 0 0 var(--nacci-space-3); font: 400 clamp(1.7rem,4vw,2.8rem) var(--nacci-font-display); }
+.sections p,.sections li { max-width: 50rem; color: var(--nacci-color-text-muted); line-height: 1.75; }
+.sections p+p { margin-top: var(--nacci-space-3)!important; }
+.sections a { color: var(--nacci-color-text); }
+@media(max-width:600px){.sections section{grid-template-columns:1fr;gap:var(--nacci-space-2)}}

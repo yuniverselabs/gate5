@@ -1,0 +1,46 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /gatefive/404.html
+
+# Gate Five is a static installation. Only safe read methods are valid here.
+<LimitExcept GET HEAD>
+  Require all denied
+</LimitExcept>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Keep one HTTPS origin. The request URI already contains /gatefive/.
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^dawnoftalos\.com$ [NC]
+  RewriteRule ^ https://dawnoftalos.com%{REQUEST_URI} [R=301,L,NE]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always unset X-Powered-By
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'; media-src 'none'; manifest-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-XSS-Protection "0"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Permissions-Policy "accelerometer=(), ambient-light-sensor=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), web-share=(), xr-spatial-tracking=(), browsing-topics=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Only Next's content-hashed assets are immutable. Public artwork and icons
+  # remain refreshable when a new release replaces them at the same URL.
+  <IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "^/gatefive/_next/static/" gatefive_immutable=1
+    Header set Cache-Control "public, max-age=31536000, immutable" env=gatefive_immutable
+  </IfModule>
+
+  <FilesMatch "\.(?:html|txt|xml)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# No server-side code, configuration, logs, source maps, or dotfiles belong in
+# this public directory. This also prevents a stray PHP upload from executing.
+<FilesMatch "(^\.|\.(?:php[0-9]?|phtml|phar|cgi|pl|py|rb|sh|env|ini|log|sql|sqlite|ya?ml|map|md)$)">
+  Require all denied
+</FilesMatch>

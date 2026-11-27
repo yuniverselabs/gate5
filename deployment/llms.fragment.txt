@@ -1,0 +1,5 @@
+## Interactive artwork
+
+- [The Span Between: Gate Five](https://dawnoftalos.com/gatefive/): An interactive generative artwork about evidence, agency, and the ability to return.
+- [About Gate Five](https://dawnoftalos.com/gatefive/about/): The concept and all five evidence gates, readable without JavaScript.
+- [Gate Five text reference](https://dawnoftalos.com/gatefive/llms.txt): A concise reference for retrieval agents. No visitor sessions or written conditions are published.

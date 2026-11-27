@@ -1,0 +1,109 @@
+.controls {
+  min-width: 0;
+}
+
+.legend {
+  margin: 0 0 var(--nacci-space-3);
+  color: var(--nacci-color-text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nacci-space-3);
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nacci-space-3);
+  padding: var(--nacci-space-3);
+  border: 1px solid rgba(235, 224, 210, 0.18);
+  border-radius: var(--nacci-radius-md);
+  background: rgba(17, 16, 14, 0.42);
+  cursor: pointer;
+}
+
+.option input {
+  margin-top: 0.2rem;
+  accent-color: var(--nacci-color-accent, #d9cab6);
+}
+
+.option:focus-within {
+  outline: 2px solid var(--nacci-color-accent, #d9cab6);
+  outline-offset: 2px;
+}
+
+.selected {
+  border-color: rgba(216, 207, 194, 0.6);
+  background: rgba(28, 25, 22, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(216, 207, 194, 0.36);
+}
+
+.optionContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.optionTitle {
+  color: var(--nacci-color-text);
+  font-weight: 600;
+}
+
+.optionDescription {
+  color: var(--nacci-color-text-muted);
+  font-size: var(--nacci-font-sm);
+}
+
+.noteGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nacci-space-2);
+}
+
+.label {
+  color: var(--nacci-color-text);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.noteGroup textarea {
+  width: 100%;
+  min-height: 7.5rem;
+  resize: vertical;
+  border: 1px solid rgba(235, 224, 210, 0.18);
+  border-radius: var(--nacci-radius-md);
+  background: rgba(14, 13, 12, 0.72);
+  color: var(--nacci-color-text);
+  padding: var(--nacci-space-3);
+  font: inherit;
+}
+
+.noteGroup textarea:focus {
+  outline: 2px solid var(--nacci-color-accent, #d9cab6);
+  outline-offset: 2px;
+}
+
+.validation {
+  color: var(--nacci-color-text);
+  font-size: 0.8rem;
+}
+
+.actions {
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .noteGroup textarea {
+    font-size: 16px;
+  }
+
+  .noteGroup textarea:focus {
+    min-height: 9rem;
+  }
+}

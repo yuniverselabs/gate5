@@ -1,0 +1,185 @@
+.shell {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(rgba(16, 15, 14, 0.84), rgba(16, 15, 14, 0.94)),
+    radial-gradient(circle at center, rgba(184, 195, 200, 0.16), transparent 40%);
+}
+
+.section {
+  width: 100%;
+}
+
+.layout {
+  align-items: center;
+}
+
+.contentBlock,
+.controlsBlock {
+  align-self: center;
+}
+
+.contentStack,
+.controls {
+  min-width: 0;
+}
+
+.bridgeWrap {
+  height: clamp(380px, 52svh, 600px);
+}
+
+.bridgeWrap > figure {
+  height: 100%;
+  min-height: 100%;
+}
+
+.eyebrow {
+  color: var(--nacci-color-text-muted);
+  letter-spacing: 0.2em;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--nacci-color-text);
+  font-family: var(--nacci-font-display);
+  font-size: clamp(2.1rem, 4vw, 4.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+  font-weight: 400;
+}
+
+.statement {
+  color: var(--nacci-color-text-muted);
+  font-size: var(--nacci-font-sm);
+  line-height: 1.7;
+}
+
+.statement strong {
+  color: var(--nacci-color-text);
+  font-weight: 600;
+}
+
+.legend {
+  margin: 0 0 var(--nacci-space-3);
+  color: var(--nacci-color-text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nacci-space-3);
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nacci-space-3);
+  padding: var(--nacci-space-3) var(--nacci-space-3);
+  border: 1px solid rgba(235, 224, 210, 0.18);
+  border-radius: var(--nacci-radius-md);
+  background: rgba(17, 16, 14, 0.42);
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.option input {
+  margin-top: 0.22rem;
+  accent-color: var(--nacci-color-accent, #d9cab6);
+}
+
+.option:focus-within {
+  outline: 2px solid var(--nacci-color-accent, #d9cab6);
+  outline-offset: 2px;
+}
+
+.selected {
+  border-color: rgba(216, 207, 194, 0.6);
+  background: rgba(28, 25, 22, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(216, 207, 194, 0.36);
+}
+
+.optionContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.optionTitle {
+  color: var(--nacci-color-text);
+  font-weight: 600;
+}
+
+.optionDescription {
+  color: var(--nacci-color-text-muted);
+  font-size: var(--nacci-font-sm);
+}
+
+.noteGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nacci-space-2);
+}
+
+.label {
+  color: var(--nacci-color-text);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.noteGroup textarea {
+  width: 100%;
+  min-height: 7.5rem;
+  resize: vertical;
+  border: 1px solid rgba(235, 224, 210, 0.18);
+  border-radius: var(--nacci-radius-md);
+  background: rgba(14, 13, 12, 0.72);
+  color: var(--nacci-color-text);
+  padding: var(--nacci-space-3);
+  font: inherit;
+}
+
+.noteGroup textarea:focus {
+  outline: 2px solid var(--nacci-color-accent, #d9cab6);
+  outline-offset: 2px;
+}
+
+.meta {
+  min-height: 1.5rem;
+  color: var(--nacci-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.actions {
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .layout {
+    gap: var(--nacci-space-4);
+  }
+
+  .controls {
+    padding-bottom: var(--nacci-space-4);
+  }
+
+  .bridgeWrap {
+    height: clamp(300px, 42svh, 360px);
+  }
+
+  .noteGroup textarea:focus {
+    min-height: 9rem;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .bridgeWrap {
+    height: clamp(380px, 46svh, 500px);
+  }
+}

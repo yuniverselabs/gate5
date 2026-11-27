@@ -1,0 +1,12 @@
+.git/
+.env*
+backend/
+maintenance/
+deployment/
+release/
+out/
+docs/
+tests/
+scripts/
+*.tsbuildinfo
+public/.htaccess

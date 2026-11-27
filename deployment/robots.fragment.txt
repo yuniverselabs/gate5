@@ -1,0 +1,3 @@
+# Add to https://dawnoftalos.com/robots.txt while retaining its current rules and sitemaps.
+# Crawler rules in /gatefive/robots.txt alone do not govern this subdirectory.
+Sitemap: https://dawnoftalos.com/gatefive/sitemap.xml

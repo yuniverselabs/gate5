@@ -1,0 +1,5 @@
+.warning { position: fixed; z-index: 50; right: var(--nacci-space-4); bottom: var(--nacci-space-4); width: min(30rem, calc(100% - 26px)); padding: var(--nacci-space-4); border: 1px solid rgba(216,207,194,.45); border-radius: var(--nacci-radius-lg); background: rgba(16,15,14,.97); box-shadow: 0 21px 55px rgba(0,0,0,.6); }
+.warning h2 { margin: 0; font-family: var(--nacci-font-display); font-size: clamp(1.5rem,4vw,2.2rem); font-weight: 400; }
+.warning p { color: var(--nacci-color-text-muted); line-height: 1.6; }
+.warning .eyebrow { font-size: 10px; letter-spacing: .18em; }
+@media (max-width: 600px) { .warning { right: 13px; bottom: 13px; } }

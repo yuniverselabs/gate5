@@ -1,0 +1,9 @@
+.root { position: fixed; z-index: 60; left: var(--nacci-space-3); bottom: 64px; }
+.root > button { min-height: 44px; padding: 0 16px; border: 1px solid rgba(184,195,200,.3); border-radius: 999px; background: rgba(12,11,10,.9); color: #b8c3c8; font: 500 11px var(--nacci-font-body); letter-spacing: .12em; text-transform: uppercase; }
+.panel { position: absolute; left: 0; bottom: calc(100% + 8px); width: min(28rem, calc(100vw - 26px)); max-height: 70vh; overflow: auto; padding: var(--nacci-space-4); border: 1px solid rgba(184,195,200,.35); border-radius: var(--nacci-radius-md); background: rgba(8,9,9,.98); box-shadow: var(--nacci-shadow-soft); }
+.panel > p { color: #8f9da2; font-size: 9px; letter-spacing: .15em; }
+.panel h2 { margin: 8px 0 16px; font: 400 1.7rem var(--nacci-font-display); }
+.panel dl { margin: 0; }
+.panel dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(184,195,200,.12); }
+.panel dt { color: #8f9da2; font-size: 11px; text-transform: uppercase; }
+.panel dd { margin: 0; overflow-wrap: anywhere; color: #d8cfc2; font-size: 12px; }

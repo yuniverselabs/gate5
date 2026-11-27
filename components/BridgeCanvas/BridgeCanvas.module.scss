@@ -1,0 +1,64 @@
+.figure {
+  position: relative;
+  min-height: clamp(360px, 66vh, 760px);
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--nacci-color-border);
+  border-radius: var(--nacci-radius-lg);
+  background: #0c0b0a;
+  box-shadow: var(--nacci-shadow-soft);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.complete {
+  width: min(100%, 1200px);
+  min-height: clamp(440px, 68vh, 760px);
+  box-shadow: 0 34px 89px rgba(0, 0, 0, 0.54);
+}
+
+.coordinates {
+  position: absolute;
+  right: var(--nacci-space-4);
+  bottom: var(--nacci-space-3);
+  left: var(--nacci-space-4);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--nacci-space-3);
+  color: rgba(216, 207, 194, 0.42);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}
+
+.coordinates span:nth-child(2) {
+  color: rgba(209, 58, 56, 0.55);
+}
+
+@media (max-width: 1024px) {
+  .figure {
+    min-height: min(58vh, 610px);
+  }
+
+  .complete {
+    min-height: 52vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .figure {
+    min-height: 46vh;
+    border-radius: var(--nacci-radius-md);
+  }
+
+  .coordinates span:nth-child(2) {
+    display: none;
+  }
+}

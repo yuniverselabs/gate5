@@ -1,0 +1,17 @@
+html {
+  scroll-behavior: smooth;
+}
+
+a[href],
+button,
+summary,
+label[for],
+[role="button"] {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

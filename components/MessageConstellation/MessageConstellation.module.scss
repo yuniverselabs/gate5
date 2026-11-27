@@ -1,0 +1,11 @@
+.shell { display: grid; gap: 18px; }
+.shell svg { width: 100%; max-height: 490px; border: 1px solid #526d68; background: radial-gradient(circle at 50% 50%, #213538, #0c191b); }
+.line { stroke: #789f98; stroke-width: .45; }
+.inactiveLine { stroke: #9b8375; stroke-width: .4; stroke-dasharray: 1 1; }
+.origin { fill: #e9d0a5; }
+.reply { fill: #a6d0c8; }
+.inactive { fill: none; stroke: #d2aa90; stroke-width: .55; }
+.revised { fill: none; stroke: #e9d0a5; stroke-width: .45; }
+.evidence { display: grid; gap: 5px; padding-left: 20px; }
+.evidence button { min-height: 44px; border: 0; background: none; color: #efdab9; text-align: left; cursor: pointer; }
+.shell p { color: #bbcdc7; }

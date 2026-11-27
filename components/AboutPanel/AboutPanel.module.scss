@@ -1,0 +1,10 @@
+.panel {
+  padding: var(--nacci-space-4);
+  border: 1px solid var(--nacci-color-border);
+  border-radius: var(--nacci-radius-md);
+  background: rgba(32, 29, 26, 0.72);
+  color: var(--nacci-color-text-soft);
+  box-shadow: none;
+  font-size: var(--nacci-font-xs);
+  line-height: 1.65;
+}

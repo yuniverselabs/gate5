@@ -1,0 +1,77 @@
+name: Deploy Gate Five to HostGator
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-five-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: false # Static-only upload is disabled while the PHP/SQLite platform requires a reviewed multi-directory release.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SITE_URL: https://dawnoftalos.com/gatefive
+      NEXT_PUBLIC_CONTACT_EMAIL: info@dawnoftalos.com
+
+    steps:
+      - name: Check out Gate Five
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate source and behavior
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build and inspect the HostGator package
+        run: |
+          npm run build
+          npm run verify:discovery -- --release
+          npm run verify:hostgator
+
+      - name: Save the exact deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-five-hostgator-${{ github.sha }}
+          path: out/
+          include-hidden-files: true
+          retention-days: 7
+
+      - name: Install the FTPS client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes lftp
+
+      - name: Upload to the isolated Gate Five directory
+        env:
+          CPANEL_FTP_HOST: ${{ secrets.CPANEL_FTP_HOST }}
+          CPANEL_FTP_USER: ${{ secrets.CPANEL_FTP_USER }}
+          CPANEL_FTP_PATH: ${{ secrets.CPANEL_FTP_PATH }}
+          LFTP_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
+        run: bash scripts/deploy-cpanel-ftps.sh
+
+      - name: Verify the live deployment
+        env:
+          SITE_URL: https://dawnoftalos.com/gatefive
+        run: bash scripts/verify-production-deploy.sh

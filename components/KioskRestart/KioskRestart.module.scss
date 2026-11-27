@@ -1,0 +1,4 @@
+.root { position: fixed; z-index: 40; top: 64px; right: var(--nacci-space-3); }
+.confirm { position: absolute; top: calc(100% + 8px); right: 0; width: min(22rem, calc(100vw - 26px)); padding: var(--nacci-space-3); border: 1px solid var(--nacci-color-border); border-radius: var(--nacci-radius-md); background: rgba(16,15,14,.98); box-shadow: var(--nacci-shadow-soft); }
+.confirm h2 { margin: 0; font: 400 1.35rem var(--nacci-font-display); }
+.confirm p { margin: var(--nacci-space-2) 0 var(--nacci-space-3); color: var(--nacci-color-text-muted); font-size: var(--nacci-font-sm); }

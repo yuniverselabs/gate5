@@ -1,0 +1,45 @@
+{
+  "name": "the-span-between-gate-five",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An interactive digital artwork built with the Nacci React framework.",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev -p 5555",
+    "build": "next build --webpack",
+    "start": "next start -p 5555",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:backend": "node scripts/platform/test.mjs",
+    "validate": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/platform/setup.mjs migrate",
+    "db:owner": "node --env-file-if-exists=.env.local scripts/platform/setup.mjs owner",
+    "art:import": "node --env-file-if-exists=.env.local scripts/platform/setup.mjs art",
+    "test:platform": "node scripts/platform/test.mjs"
+  },
+  "dependencies": {
+    "next": "^16.4.0",
+    "postgres": "^4.1.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sass": "^1.98.0",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16.4.0",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  }
+}

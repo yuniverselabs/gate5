@@ -1,0 +1,12 @@
+.section { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,8fr); gap: 21px; align-items: center; padding: 34px 0 55px; border-top: 1px solid #597073; }
+.section h2 { font: 400 clamp(32px,4vw,60px)/1.05 var(--nacci-font-display); margin: 13px 0 21px; }
+.section p { line-height: 1.6; }
+.eyebrow { color: #a9bfc0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+.section svg { width: 100%; max-height: 520px; border: 1px solid #597073; background: #111d20; }
+.shores { fill: none; stroke: #5f8482; stroke-width: .5; }
+.connection { stroke: #d3b996; stroke-width: .5; }
+.retractedLine { stroke: #ba9f8f; stroke-width: .5; stroke-dasharray: 1 1; }
+.question { fill: #e1cda9; }
+.response { fill: #a5d2c8; }
+.retracted { fill: none; stroke: #d7a896; stroke-width: .6; }
+@media (max-width: 768px) { .section { grid-template-columns: 1fr; } }

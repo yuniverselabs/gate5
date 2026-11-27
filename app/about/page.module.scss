@@ -1,0 +1,13 @@
+.shell { padding-block: var(--nacci-space-5) var(--nacci-space-7); }
+.reading { max-width: 48rem; margin-inline: auto; }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--nacci-color-text-muted); }
+.eyebrow { font-size: var(--nacci-font-xs); letter-spacing: .2em; color: var(--nacci-color-text-muted); }
+.reading h1 { font: 400 clamp(2.4rem, 6vw, 4.5rem)/1.04 var(--nacci-font-display); margin: var(--nacci-space-3) 0; }
+.reading h2 { font: 400 clamp(1.7rem, 3vw, 2.2rem)/1.2 var(--nacci-font-display); margin: 0 0 var(--nacci-space-3); }
+.reading h3 { font-size: 1.15rem; font-weight: 500; }
+.reading p { line-height: 1.8; }
+.reading .lede { font: 400 1.4rem/1.5 var(--nacci-font-display); }
+.gates { padding-left: var(--nacci-space-4); }
+.gates li { padding-left: var(--nacci-space-2); margin-top: var(--nacci-space-4); }
+.gates li::marker { color: var(--nacci-color-text-muted); }
+.condition { color: var(--nacci-color-text-muted); border-left: 1px solid var(--nacci-color-border); padding-left: var(--nacci-space-3); }
